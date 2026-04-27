@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climate Pattern Clustering - Extreme Weather Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20260426b') }}">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1 class="logo">🌍 Climate Pattern Clustering</h1>
+                    <p class="tagline">Advanced Extreme Weather Detection System</p>
+                </div>
+                <div class="header-info">
+                    <span class="status" id="system-status">Ready</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-btn active" data-tab="upload">📤 Data Upload</button>
+            <button class="nav-btn" data-tab="analysis">🔍 Analysis</button>
+            <button class="nav-btn" data-tab="visualization">📊 Visualization</button>
+            <button class="nav-btn" data-tab="report">📋 Report</button>
+            <button class="nav-btn" data-tab="help">ℹ️ Help</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Upload Tab -->
+            <section class="tab-content active" id="upload">
+                <div class="section-header">
+                    <h2>Step 1: Upload Climate Data</h2>
+                    <p>Upload your CSV file or choose from examples</p>
+                </div>
+
+                <div class="upload-container">
+                    <div class="upload-area" id="dropZone">
+                        <div class="upload-icon">📁</div>
+                        <h3>Drag & Drop Your CSV File Here</h3>
+                        <p>or</p>
+                        <label class="upload-button">
+                            Choose File
+                            <input type="file" id="fileInput" accept=".csv" hidden>
+                        </label>
+                        <p class="upload-hint">Supported format: CSV (comma-separated values)</p>
+                    </div>
+                </div>
+
+                <div class="divider">OR</div>
+
+                <div class="examples-section">
+                    <h3>Load Example Dataset</h3>
+                    <div class="examples-grid" id="examplesGrid">
+                        <div class="loading">Loading examples...</div>
+                    </div>
+                </div>
+
+                <div id="dataInfo" class="info-box hidden">
+                    <h3>Data Summary</h3>
+                    <div class="info-grid">
+                        <div><span>Rows:</span> <strong id="dataRows">-</strong></div>
+                        <div><span>Columns:</span> <strong id="dataCols">-</strong></div>
+                    </div>
+                    <div class="column-info">
+                        <h4>Columns:</h4>
+                        <ul id="columnList"></ul>
+                    </div>
+                    <div class="preview-table">
+                        <h4>Data Preview:</h4>
+                        <div id="previewTable"></div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" id="preprocessBtn" disabled>
+                        ✓ Preprocess Data
+                    </button>
+                    <button class="btn btn-secondary" id="resetBtn">Reset</button>
+                </div>
+            </section>
+
+            <!-- Analysis Tab -->
+            <section class="tab-content" id="analysis">
+                <div class="section-header">
+                    <h2>Step 2: Clustering Analysis</h2>
+                    <p>Configure and run clustering analysis</p>
+                </div>
+
+                <div class="analysis-container">
+                    <div class="config-panel">
+                        <h3>Configuration</h3>
+                        
+                        <div class="form-group">
+                            <label for="nClusters">Number of Clusters:</label>
+                            <div class="input-group">
+                                <input type="range" id="nClusters" min="2" max="10" value="4">
+                                <input type="number" id="nClustersValue" min="2" max="10" value="4">
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-large" id="clusterBtn" disabled>
+                            🔄 Run Clustering Analysis
+                        </button>
+
+                        <div id="processingIndicator" class="processing hidden">
+                            <div class="spinner"></div>
+                            <p>Processing your data... Please wait</p>
+                        </div>
+                    </div>
+
+                    <div class="results-panel">
+                        <h3>Clustering Results</h3>
+                        <div id="clusteringResults" class="results-box hidden">
+                            <div class="result-item">
+                                <label>Total Clusters:</label>
+                                <strong id="totalClusters">-</strong>
+                            </div>
+                            <div class="result-item">
+                                <label>Silhouette Score:</label>
+                                <strong id="silhouetteScore">-</strong>
+                            </div>
+                            <div class="result-item">
+                                <label>Davies-Bouldin Index:</label>
+                                <strong id="daviesBouldinScore">-</strong>
+                            </div>
+                            <div class="result-item">
+                                <label>Extreme Events Detected:</label>
+                                <strong id="extremeEventsCount">-</strong>
+                            </div>
+
+                            <div class="cluster-distribution">
+                                <h4>Cluster Distribution</h4>
+                                <div id="clusterDistChart" style="height: 250px;"></div>
+                            </div>
+
+                            <h4>Cluster Interpretations</h4>
+                            <div id="interpretationsBox"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Visualization Tab -->
+            <section class="tab-content" id="visualization">
+                <div class="section-header">
+                    <h2>Step 3: Interactive Visualization</h2>
+                    <p>Explore clusters and anomalies in your data</p>
+                </div>
+
+                <div class="visualization-container">
+                    <button class="btn btn-primary" id="visualizeBtn" disabled>
+                        📈 Generate Visualization
+                    </button>
+
+                    <div id="visualizationLoading" class="loading-spinner hidden">
+                        <div class="spinner-small"></div>
+                        <p>Generating visualization...</p>
+                    </div>
+
+                    <div id="clusterPlot" class="plot-container hidden" style="height: 600px;"></div>
+                </div>
+            </section>
+
+            <!-- Report Tab -->
+            <section class="tab-content" id="report">
+                <div class="section-header">
+                    <h2>Step 4: Analysis Report</h2>
+                    <p>Comprehensive climate pattern analysis</p>
+                </div>
+
+                <div class="report-container">
+                    <button class="btn btn-primary" id="reportBtn" disabled>
+                        📄 Generate Report
+                    </button>
+
+                    <div id="reportContent" class="report-box hidden">
+                        <div id="reportHTML"></div>
+                        <div class="button-group">
+                            <button class="btn btn-secondary" id="downloadReportBtn">
+                                ⬇️ Download Report as JSON
+                            </button>
+                            <button class="btn btn-secondary" id="printReportBtn">
+                                🖨️ Print Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Help Tab -->
+            <section class="tab-content" id="help">
+                <div class="section-header">
+                    <h2>Help & Documentation</h2>
+                </div>
+
+                <div class="help-content">
+                    <div class="help-section">
+                        <h3>🌍 About This System</h3>
+                        <p>
+                            This is an Agent-Based Climate Pattern Clustering System designed to detect 
+                            extreme weather patterns and clustering in climate data. The system uses advanced 
+                            machine learning techniques to identify patterns and anomalies.
+                        </p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>📋 Workflow Steps</h3>
+                        <ol>
+                            <li><strong>Data Upload:</strong> Upload your climate data in CSV format</li>
+                            <li><strong>Preprocessing:</strong> Data is automatically scaled and normalized</li>
+                            <li><strong>Clustering:</strong> K-means clustering identifies climate patterns</li>
+                            <li><strong>Anomaly Detection:</strong> DBSCAN detects extreme weather events</li>
+                            <li><strong>Analysis:</strong> Multiple AI agents analyze results</li>
+                        </ol>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>📊 Visualization Guide</h3>
+                        <p>
+                            The visualization uses PCA (Principal Component Analysis) to reduce the data 
+                            to 2 dimensions for easy visualization while preserving the structure. Different 
+                            colors represent different clusters, and red X marks represent detected anomalies.
+                        </p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>🔍 Interpretation</h3>
+                        <ul>
+                            <li><strong>Silhouette Score:</strong> Higher is better (range: -1 to 1)</li>
+                            <li><strong>Davies-Bouldin Index:</strong> Lower is better</li>
+                            <li><strong>Clusters:</strong> Each represents a distinct climate pattern</li>
+                            <li><strong>Anomalies:</strong> Extreme weather events that don't fit patterns</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>💡 Tips</h3>
+                        <ul>
+                            <li>Ensure your CSV has headers and numeric columns</li>
+                            <li>Start with 4 clusters for initial analysis</li>
+                            <li>Adjust clusters based on silhouette score</li>
+                            <li>Use the visualization to validate results</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>🌍 Climate Pattern Clustering System | Advanced AI for Extreme Weather Detection</p>
+            <p>Built with Flask, Scikit-learn, and Python | Version 1.0</p>
+        </footer>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alertBox" class="alert-box hidden"></div>
+
+    <script src="{{ url_for('static', filename='js/app.js', v='20260426b') }}"></script>
+</body>
+</html>
